@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web Builder (Refactored)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #444;
+      --secondary-color: #aaa;
+      --background-color: rgba(68, 68, 170, 0.801);
+      --nav-background: rgba(0, 0, 0, 0.801);
+      --web-display-background: rgba(173, 216, 230, 0.473);
+      --text-color: #000;
+    }
+
+    body {
+      background-color: var(--background-color);
+      color: var(--text-color);
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      background-color: var(--nav-background);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    .page-tabs-container {
+      background-color: var(--nav-background);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--primary-color);
+      gap: 10px;
+    }
+
+    .page-tabs {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .page-tabs::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .page-tabs::-webkit-scrollbar-thumb {
+      background: var(--primary-color);
+      border-radius: 3px;
+    }
+
+    .page-tab {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      border-radius: 4px 4px 0 0;
+      font-size: 14px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .page-tab:hover {
+      background: #555;
+    }
+
+    .page-tab.active {
+      background: var(--background-color);
+      font-weight: bold;
+    }
+
+    .page-tab-name {
+      cursor: pointer;
+    }
+
+    .page-tab-close {
+      cursor: pointer;
+      opacity: 0.7;
+      font-size: 16px;
+      margin-left: 4px;
+    }
+
+    .page-tab-close:hover {
+      opacity: 1;
+      color: #ff6b6b;
+    }
+
+    .top-bar-left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .top-bar-right {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      opacity: 0.8;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .icon-btn img {
+      width: 28px;
+      height: 28px;
+    }
+
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Canvas Area */
+    .canvas-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .canvas-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .breakpoint-btn {
+      padding: 6px 12px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .breakpoint-btn.active {
+      background: #666;
+    }
+
+    #canvas {
+      background: var(--web-display-background);
+      border: 2px solid var(--primary-color);
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      transition: width 0.3s ease;
+    }
+
+    #canvas::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    #canvas::-webkit-scrollbar-thumb {
+      background: var(--primary-color);
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      width: 350px;
+      background: var(--nav-background);
+      border-left: 2px solid var(--primary-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-section {
+      padding: 20px;
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    .sidebar-section h3 {
+      color: var(--secondary-color);
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .element-select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid var(--primary-color);
+      background: var(--background-color);
+      color: var(--text-color);
+      font-size: 14px;
+    }
+
+    .element-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .element-actions .btn {
+      flex: 1;
+      font-size: 13px;
+      min-width: 80px;
+    }
+
+    /* Properties Panel */
+    .properties-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .properties-panel::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .properties-panel::-webkit-scrollbar-thumb {
+      background: var(--primary-color);
+    }
+
+    .property-group {
+      margin-bottom: 20px;
+    }
+
+    .property-group h4 {
+      color: var(--secondary-color);
+      margin-bottom: 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .property-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .property-row label {
+      color: var(--secondary-color);
+      font-size: 13px;
+      min-width: 80px;
+    }
+
+    .property-row input[type="text"],
+    .property-row input[type="number"] {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--primary-color);
+      border-radius: 4px;
+      background: var(--background-color);
+      color: var(--text-color);
+      font-size: 13px;
+    }
+
+    .property-row select {
+      padding: 6px 8px;
+      border: 1px solid var(--primary-color);
+      border-radius: 4px;
+      background: var(--background-color);
+      color: var(--text-color);
+      font-size: 13px;
+    }
+
+    .property-row input[type="color"] {
+      width: 50px;
+      height: 32px;
+      border: 1px solid var(--primary-color);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .color-input-group {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .color-input-group input[type="text"] {
+      flex: 1;
+    }
+
+    .spacing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .no-element-message {
+      color: var(--secondary-color);
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 14px;
+    }
+
+    /* Canvas Elements */
+    .canvas-element {
+      min-width: 50px;
+      min-height: 30px;
+      border: 2px dashed transparent;
+      cursor: move;
+      transition: border 0.2s;
+    }
+
+    .canvas-element:hover {
+      border-color: #ff9900;
+    }
+
+    .canvas-element.selected {
+      border-color: white;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .empty-state {
+      color: var(--secondary-color);
+      text-align: center;
+      padding: 60px 20px;
+      font-size: 15px;
+    }
+
+    /* Tree Sidebar */
+    .tree-sidebar {
+      width: 300px;
+      background: var(--nav-background);
+      border-left: 2px solid var(--primary-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tree-header {
+      padding: 15px 20px;
+      border-bottom: 2px solid var(--primary-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tree-header h3 {
+      color: var(--secondary-color);
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .tree-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .tree-btn {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 3px;
+      font-size: 16px;
+    }
+
+    .tree-btn:hover {
+      opacity: 0.8;
+    }
+
+    #element-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    #element-tree::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #element-tree::-webkit-scrollbar-thumb {
+      background: var(--primary-color);
+    }
+
+    .tree-empty {
+      color: var(--secondary-color);
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 14px;
+    }
+
+    .element-tree {
+      font-size: 13px;
+    }
+
+    .tree-node {
+      margin-bottom: 2px;
+    }
+
+    .tree-node-content {
+      display: flex;
+      align-items: center;
+      padding: 6px 8px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.2s;
+      color: var(--secondary-color);
+    }
+
+    .tree-node-content:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tree-node.selected .tree-node-content {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .tree-toggle {
+      width: 20px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      font-size: 10px;
+    }
+
+    .tree-spacer {
+      width: 20px;
+      display: inline-block;
+    }
+
+    .tree-icon {
+      margin: 0 6px;
+      font-size: 14px;
+    }
+
+    .tree-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-children {
+      margin-left: 0;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <button class="btn" id="deselect-btn">Deselect</button>
+      <button class="btn" id="clear-canvas-btn">Clear Canvas</button>
+    </div>
+    <div class="top-bar-right">
+      <button class="btn" id="save-project-btn" title="Save project as JSON">💾 Save Project</button>
+      <button class="btn" id="load-project-btn" title="Load project from JSON">📂 Load Project</button>
+      <button class="btn" id="download-btn" style="background: #28a745;" title="Download website files">⬇️ Download</button>
+    </div>
+  </div>
+
+  <!-- Page Tabs -->
+  <div class="page-tabs-container">
+    <div class="page-tabs" id="page-tabs">
+      <!-- Tabs will be inserted here dynamically -->
+    </div>
+    <button class="btn" id="new-page-btn" style="margin-left: 10px;">+ New Page</button>
+  </div>
+
+  <div class="main-container">
+    <!-- Canvas Area -->
+    <div class="canvas-wrapper">
+      <div class="canvas-controls">
+        <button class="breakpoint-btn active" data-width="100%">Desktop</button>
+        <button class="breakpoint-btn" data-width="768px">Tablet</button>
+        <button class="breakpoint-btn" data-width="375px">Mobile</button>
+        <button class="breakpoint-btn" data-width="custom">Custom</button>
+      </div>
+      <div id="canvas">
+        <div class="empty-state">
+          Click "Add Element" to start building →
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="sidebar">
+      <!-- Component Library -->
+      <div class="sidebar-section" style="border-bottom: 3px solid var(--primary-color);">
+        <h3>📦 Component Library</h3>
+        <select id="component-select" class="element-select">
+          <option value="">Select a component...</option>
+          <optgroup label="Sections" >
+            <option value="hero-section">Hero Section</option>
+            <option value="three-column-cards">3-Column Cards</option>
+            <option value="two-column-layout">Two Column Layout</option>
+            <option value="pricing-table">Pricing Table</option>
+            <option value="testimonials">Testimonials</option>
+            <option value="feature-grid">Feature Grid</option>
+            <option value="image-gallery">Image Gallery</option>
+            <option value="cta-banner">Call-to-Action Banner</option>
+            <option value="faq-section">FAQ Section</option>
+            <option value="team-section">Team Section</option>
+            <option value="footer">Footer</option>
+          </optgroup>
+          <optgroup label="Navigation">
+            <option value="navbar">Navigation Bar</option>
+          </optgroup>
+          <optgroup label="Forms">
+            <option value="contact-form">Contact Form</option>
+          </optgroup>
+        </select>
+        <button class="btn" id="insert-component-btn" style="width: 100%; margin-top: 12px; background: #28a745;">Insert Component</button>
+      </div>
+
+      <!-- Element Selection -->
+      <div class="sidebar-section">
+        <h3>➕ Add Element</h3>
+        <select id="element-select" class="element-select">
+          <option value="">Select an element...</option>
+          <option value="header">Header</option>
+          <option value="footer">Footer</option>
+          <option value="nav">Navigation</option>
+          <option value="div">Container (div)</option>
+          <option value="section">Section</option>
+          <option value="article">Article</option>
+          <option value="link">Link (a)</option>
+          <option value="button">Button</option>
+          <option value="heading">Heading</option>
+          <option value="paragraph">Paragraph</option>
+          <option value="span">Span</option>
+          <option value="image">Image</option>
+          <option value="video">Video</option>
+          <option value="audio">Audio</option>
+          <option value="iframe">Embed (YouTube/Map)</option>
+          <option value="ul">Unordered List</option>
+          <option value="ol">Ordered List</option>
+        </select>
+        <div class="element-actions">
+          <button class="btn" id="add-element-btn">Add Element</button>
+          <button class="btn" id="duplicate-element-btn" style="display: none; background: #17a2b8;">Duplicate</button>
+          <button class="btn" id="delete-element-btn" style="display: none; background: #dc3545;">Delete</button>
+        </div>
+      </div>
+
+      <!-- Properties Panel -->
+      <div class="properties-panel" id="properties-panel">
+        <div class="no-element-message">
+          Select an element to edit its properties
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load JSZip library for export functionality -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  
+  <!-- Load scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/properties.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
